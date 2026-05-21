@@ -1,0 +1,262 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  admin
+  staff
+}
+
+enum SelectionType {
+  single
+  multiple
+}
+
+enum PickupType {
+  asap
+  scheduled
+}
+
+enum OrderStatus {
+  new
+  accepted
+  preparing
+  ready_for_pickup
+  completed
+  cancelled
+}
+
+enum PaymentMethod {
+  pay_in_store
+}
+
+enum PaymentStatus {
+  unpaid
+  paid
+}
+
+model Shop {
+  id           String   @id @default(cuid())
+  name         String
+  address      String?
+  phone        String?
+  email        String?
+  currency     String   @default("GBP")
+  openingHours String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships ShopMembership[]
+  categories           Category[]
+  products             Product[]
+  customizationGroups  CustomizationGroup[]
+  orders               Order[]
+  orderCounters        OrderCounter[]
+  invoices             Invoice[]
+}
+
+model AppUser {
+  id         String   @id @default(cuid())
+  authUserId String   @unique
+  name       String
+  email      String   @unique
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  memberships ShopMembership[]
+}
+
+model ShopMembership {
+  id        String   @id @default(cuid())
+  userId    String
+  shopId    String
+  role      UserRole
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user AppUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shop Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, shopId])
+  @@index([shopId, role])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  shopId    String
+  name      String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@unique([id, shopId])
+  @@index([shopId, sortOrder])
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  shopId        String
+  categoryId    String
+  name          String
+  description   String?
+  imagePath     String?
+  basePrice     Int
+  isAvailable   Boolean  @default(true)
+  isOutOfStock  Boolean  @default(false)
+  isRecommended Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  shop                Shop                 @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category            Category             @relation(fields: [categoryId, shopId], references: [id, shopId])
+  customizationGroups CustomizationGroup[]
+  orderItems          OrderItem[]
+
+  @@unique([id, shopId])
+  @@index([shopId, categoryId, sortOrder])
+  @@index([shopId, isAvailable, isOutOfStock])
+}
+
+model CustomizationGroup {
+  id            String        @id @default(cuid())
+  shopId        String
+  productId     String
+  name          String
+  required      Boolean       @default(false)
+  selectionType SelectionType
+  minSelections Int?
+  maxSelections Int?
+  sortOrder     Int           @default(0)
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  shop    Shop                  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  product Product               @relation(fields: [productId, shopId], references: [id, shopId], onDelete: Cascade)
+  options CustomizationOption[]
+
+  @@index([productId, sortOrder])
+  @@index([shopId])
+}
+
+model CustomizationOption {
+  id          String   @id @default(cuid())
+  groupId     String
+  name        String
+  priceDelta  Int      @default(0)
+  isAvailable Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  group                       CustomizationGroup        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  orderItemCustomizations     OrderItemCustomization[]
+
+  @@index([groupId, sortOrder])
+}
+
+model OrderCounter {
+  id        String   @id @default(cuid())
+  shopId    String
+  scopeDate DateTime @db.Date
+  nextValue Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, scopeDate])
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  shopId            String
+  orderDate         DateTime      @default(now()) @db.Date
+  orderNumber       Int
+  customerName      String
+  customerPhone     String
+  customerEmail     String?
+  pickupType        PickupType    @default(asap)
+  scheduledPickupAt DateTime?
+  status            OrderStatus   @default(new)
+  paymentMethod     PaymentMethod @default(pay_in_store)
+  paymentStatus     PaymentStatus @default(unpaid)
+  subtotal          Int
+  tax               Int           @default(0)
+  total             Int
+  notes             String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  shop    Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  items   OrderItem[]
+  invoice Invoice?
+
+  @@unique([shopId, orderDate, orderNumber])
+  @@index([shopId, status, createdAt])
+  @@index([shopId, createdAt])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  productId   String?
+  productName String
+  quantity    Int
+  basePrice   Int
+  itemTotal   Int
+  notes       String?
+
+  order          Order                    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product?                 @relation(fields: [productId], references: [id], onDelete: SetNull)
+  customizations OrderItemCustomization[]
+
+  @@index([orderId])
+}
+
+model OrderItemCustomization {
+  id         String @id @default(cuid())
+  orderItemId String
+  optionId    String?
+  groupName   String
+  optionName  String
+  priceDelta  Int    @default(0)
+
+  orderItem OrderItem            @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  option    CustomizationOption? @relation(fields: [optionId], references: [id], onDelete: SetNull)
+
+  @@index([orderItemId])
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  shopId        String
+  orderId       String        @unique
+  invoiceNumber Int
+  subtotal      Int
+  tax           Int           @default(0)
+  total         Int
+  paymentStatus PaymentStatus
+  issuedAt      DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+
+  shop  Shop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, invoiceNumber])
+  @@index([shopId, issuedAt])
+}

@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pizza-platform-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pizza
+      POSTGRES_PASSWORD: pizza_dev_password
+      POSTGRES_DB: pizza_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - pizza-platform-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pizza -d pizza_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pizza-platform-postgres-data:

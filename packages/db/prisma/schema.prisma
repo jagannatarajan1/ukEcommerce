@@ -18,7 +18,12 @@ enum SelectionType {
   multiple
 }
 
-enum PickupType {
+enum OrderType {
+  delivery
+  collection
+}
+
+enum FulfilmentTiming {
   asap
   scheduled
 }
@@ -27,8 +32,10 @@ enum OrderStatus {
   new
   accepted
   preparing
-  ready_for_pickup
-  completed
+  ready_for_collection
+  out_for_delivery
+  delivered
+  collected
   cancelled
 }
 
@@ -190,12 +197,19 @@ model Order {
   customerName      String
   customerPhone     String
   customerEmail     String?
-  pickupType        PickupType    @default(asap)
-  scheduledPickupAt DateTime?
+  orderType         OrderType     @default(delivery)
+  fulfilmentTiming  FulfilmentTiming @default(asap)
+  scheduledFor      DateTime?
+  deliveryAddress1  String?
+  deliveryAddress2  String?
+  deliveryCity      String?
+  deliveryPostcode  String?
+  deliveryNotes     String?
   status            OrderStatus   @default(new)
   paymentMethod     PaymentMethod @default(pay_in_store)
   paymentStatus     PaymentStatus @default(unpaid)
   subtotal          Int
+  deliveryFee       Int           @default(0)
   tax               Int           @default(0)
   total             Int
   notes             String?

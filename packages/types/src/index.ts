@@ -4,13 +4,16 @@ export type OrderStatus =
   | "new"
   | "accepted"
   | "preparing"
-  | "ready_for_pickup"
-  | "completed"
+  | "ready_for_collection"
+  | "out_for_delivery"
+  | "delivered"
+  | "collected"
   | "cancelled";
 
 export type PaymentStatus = "unpaid" | "paid";
 export type PaymentMethod = "pay_in_store";
-export type PickupType = "asap" | "scheduled";
+export type OrderType = "delivery" | "collection";
+export type FulfilmentTiming = "asap" | "scheduled";
 
 export type SelectionType = "single" | "multiple";
 

@@ -15,8 +15,8 @@ export function TopNav() {
             P
           </span>
           <span className="leading-tight">
-            <span className="block text-sm font-semibold">Pizza Counter</span>
-            <span className="block text-xs text-muted-foreground">Pickup ordering</span>
+            <span className="block text-sm font-semibold">Pizza Guys</span>
+            <span className="block text-xs text-muted-foreground">Delivery & collection</span>
           </span>
         </Link>
 

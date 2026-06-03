@@ -7,7 +7,7 @@ export default function AdminDashboardPage() {
       <PageHeader
         eyebrow="Owner workspace"
         title="Admin dashboard"
-        description="Track pickup order activity, revenue, catalog availability, and operational shortcuts from one place."
+        description="Track delivery and collection activity, revenue, catalogue availability, and operational shortcuts from one place."
       />
       <AdminDashboard />
     </main>

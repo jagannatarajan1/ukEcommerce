@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Pizza Counter",
-  description: "Pickup pizza ordering platform for customers, staff, and shop owners.",
+  title: "Pizza Guys Ordering",
+  description: "Delivery and collection pizza ordering platform for customers, staff, and shop owners.",
 };
 
 export default function RootLayout({

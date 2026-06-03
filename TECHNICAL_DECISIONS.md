@@ -4,11 +4,11 @@
 
 We are building a responsive pizza ordering web app with three main areas:
 
-1. **Customer ordering page** - browse catalog, view recommendations, customize pizzas, add to cart, and place pickup/takeaway orders as a guest.
+1. **Customer ordering page** - browse catalog, view recommendations, customize pizzas, add to cart, and place delivery or collection orders as a guest.
 2. **Staff order receiving page** - view and manage incoming orders in real time.
 3. **Admin page** - login-protected area for catalog management, orders, invoices/order records, and basic dashboard.
 
-The first version is for a **single shop**, but the architecture should support multiple shops/branches later.
+The first version is for a **single shop**. It supports guest delivery and collection ordering, staff/admin order progress updates, and offline payment initially; online payments will be added later.
 
 ---
 
@@ -172,8 +172,9 @@ Staff order management:
 
 - Accept orders.
 - Mark preparing.
-- Mark ready for pickup.
-- Mark completed.
+- Mark ready for collection.
+- Mark out for delivery.
+- Mark delivered or collected.
 - Cancel orders.
 - Mark payment as paid/unpaid.
 
@@ -243,8 +244,10 @@ invoices
 new
 accepted
 preparing
-ready_for_pickup
-completed
+ready_for_collection
+out_for_delivery
+delivered
+collected
 cancelled
 ```
 

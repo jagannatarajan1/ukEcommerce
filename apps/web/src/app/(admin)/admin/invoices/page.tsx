@@ -7,11 +7,11 @@ export default function AdminInvoicesPage() {
       <PageHeader
         eyebrow="Invoices"
         title="Invoice records"
-        description="View invoice-style order records for pay-in-store pickup purchases. PDF downloads are planned for a later phase."
+        description="View invoice-style order records for offline-paid delivery and collection purchases. PDF downloads are planned for a later phase."
       />
       <ManagementPlaceholder
         title="Invoice list coming next"
-        description="MVP will store invoice records from completed orders. Downloadable PDFs remain deferred as planned."
+        description="MVP will store invoice records from delivered and collected orders. Downloadable PDFs remain deferred as planned."
         primaryAction="View latest invoices"
       />
     </main>

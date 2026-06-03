@@ -68,10 +68,11 @@ export function CheckoutClient() {
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_360px] lg:px-8">
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_380px] lg:px-8">
       <form onSubmit={submitOrder} className="space-y-6">
-        <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
-          <h2 className="text-xl font-semibold">Customer information</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <p className="text-sm font-black uppercase tracking-wide text-primary">Step 1</p>
+          <h2 className="mt-1 text-2xl font-black">Customer information</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <label className="grid gap-2 text-sm font-medium">
               Name
@@ -88,12 +89,13 @@ export function CheckoutClient() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
-          <h2 className="text-xl font-semibold">Fulfilment</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <p className="text-sm font-black uppercase tracking-wide text-primary">Step 2</p>
+          <h2 className="mt-1 text-2xl font-black">Delivery or collection</h2>
           <fieldset className="mt-5 grid gap-3 sm:grid-cols-2">
             <legend className="sr-only">Choose delivery or collection</legend>
             {(["delivery", "collection"] as const).map((type) => (
-              <label key={type} className="flex cursor-pointer items-center gap-3 rounded-md border border-border bg-background p-4 text-sm font-medium has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <label key={type} className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-background p-4 text-sm font-bold has-[:checked]:border-primary has-[:checked]:bg-primary/10">
                 <input type="radio" name="orderType" value={type} checked={orderType === type} onChange={() => setOrderType(type)} className="size-4" />
                 <span className="capitalize">{type}</span>
               </label>
@@ -113,20 +115,20 @@ export function CheckoutClient() {
           )}
         </section>
 
-        <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
           <label className="grid gap-2 text-sm font-medium">
             Order notes optional
             <textarea name="notes" rows={3} className="rounded-md border border-input bg-background px-3 py-2 text-sm" placeholder="Allergy notes or preparation requests" />
           </label>
           {error ? <p role="alert" className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{error}</p> : null}
-          <Button type="submit" disabled={isPending || cart.length === 0} className="mt-5 w-full sm:w-auto">
+          <Button type="submit" disabled={isPending || cart.length === 0} className="mt-5 w-full font-black sm:w-auto">
             {isPending ? "Placing order..." : "Place order"}
           </Button>
         </section>
       </form>
 
-      <aside className="h-fit rounded-lg border border-border bg-card p-6 shadow-sm">
-        <h2 className="text-xl font-semibold">Order summary</h2>
+      <aside className="h-fit rounded-xl border border-border bg-card p-6 shadow-lg lg:sticky lg:top-24">
+        <h2 className="text-xl font-black">Order summary</h2>
         <div className="mt-5 space-y-4">
           {cart.length === 0 ? <p className="text-sm text-muted-foreground">Your basket is empty.</p> : cart.map((item) => (
             <div key={item.id} className="flex justify-between gap-4 border-b border-border pb-3 last:border-0">
@@ -141,7 +143,7 @@ export function CheckoutClient() {
         <dl className="mt-5 space-y-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Delivery fee</dt><dd>{formatMoney(deliveryFee)}</dd></div>
-          <div className="flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Total</dt><dd>{formatMoney(total)}</dd></div>
+          <div className="flex justify-between border-t border-border pt-3 text-lg font-black"><dt>Total</dt><dd className="text-primary">{formatMoney(total)}</dd></div>
         </dl>
         <Link href="/" className={buttonVariants({ variant: "outline", className: "mt-6 w-full" })}>Back to menu</Link>
       </aside>
